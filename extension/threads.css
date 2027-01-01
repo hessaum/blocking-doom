@@ -1,0 +1,28 @@
+/* Until page.js has judged the address, data-bd is missing and the page counts as blocked. */
+html:not([data-bd]) :is([role="region"], [data-pressable-container]):not(:has(input[type="password"])),
+html[data-bd="block"] :is([role="region"], [data-pressable-container]):not(:has(input[type="password"])),
+
+/* A profile, yours too (it can hold reposts): only posts page.js has marked as yours. */
+html[data-bd="filter"] [data-pressable-container]:not([data-bd-mine], [data-bd-mine] *),
+
+/* One post: not the "related" posts under the replies. */
+html[data-bd="single"] [data-bd-related],
+
+/* What was on a blocked page and has not been cleared away yet. */
+html [data-bd-stale] {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  --bd-hidden: 1;
+}
+
+html[data-bd="block"],
+html[data-bd="block"] body {
+  overflow: hidden !important;
+}
+
+/* Ways into a feed, in the site's menu (marked by page.js). */
+[data-bd-off],
+:is(nav, [role="navigation"]) a[href="/search"] {
+  display: none !important;
+}

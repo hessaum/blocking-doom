@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Blocking Doom</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { width: 280px; margin: 0; padding: 16px; font: 14px/1.45 system-ui, sans-serif; }
+  label { display: block; font-weight: 600; }
+  p { margin: 4px 0 10px; color: light-dark(#555, #b5b5b8); }
+  input { box-sizing: border-box; width: 100%; padding: 8px 10px; font: inherit; border: 1px solid light-dark(#aaa, #666); border-radius: 7px; }
+  button { margin-top: 10px; padding: 8px 14px; font: inherit; font-weight: 600; border: 0; border-radius: 7px; background: light-dark(#111, #f2f2f2); color: light-dark(#fff, #111); cursor: pointer; }
+  output { margin-left: 10px; }
+</style>
+<form>
+  <label for="names">Your usernames</label>
+  <p id="hint">Posts by these accounts are shown. Put a comma between several.</p>
+  <input id="names" aria-describedby="hint" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="not found yet">
+  <button>Save</button><output></output>
+</form>
+<script src="popup.js"></script>
+</html>

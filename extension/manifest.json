@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Blocking Doom",
+  "version": "1.1.0",
+  "description": "Hides feeds, reels, stories and other people's posts. Your posts, messages and notifications stay.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage"],
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Blocking Doom" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*", "https://instagram.com/*"],
+      "css": ["instagram.css"],
+      "js": ["rules.js", "page.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.threads.com/*", "https://threads.com/*", "https://www.threads.net/*", "https://threads.net/*"],
+      "css": ["threads.css"],
+      "js": ["rules.js", "page.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
