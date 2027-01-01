@@ -31,6 +31,20 @@ await Promise.all([
     console.log('     feed to own profile: moved', new URL(p.url()).pathname === href, '| mode', await p.evaluate(() => document.documentElement.dataset.bd), '| leftovers', await p.locator('[data-bd-stale]').count(), '| mine', await p.locator('[data-bd-mine]').count())
   }),
   check('threads own profile', 'https://www.threads.com/@threads', P, true),
+  check('threads feed then post', 'https://www.threads.com/', P, true, async (p) => {
+    const href = await p.evaluate(() => document.querySelector('[data-pressable-container] a[href*="/post/"]').getAttribute('href'))
+    await pop.evaluate(async (n) => { const { names } = await chrome.storage.local.get('names'); await chrome.storage.local.set({ names: [...names, n] }) }, href.split('/')[1].slice(1).toLowerCase())
+    await p.evaluate((h) => document.querySelector(`a[href="${h}"]`).click(), href); await p.waitForTimeout(4500)
+    const n = await seen(p, `[data-pressable-container] a[href="${href}"]`); if (!n) bad++
+    console.log('     the post itself is visible:', n > 0, '| related hidden:', await p.locator('[data-bd-related]').count())
+  }),
+  check('threads reply by mouse', 'https://www.threads.com/@threads/post/DhlB-5cpRjx', P, true, async (p) => {
+    await p.keyboard.press('Escape'); await p.waitForTimeout(600)
+    const t = p.locator('a[href*="/post/"]:has(time)').nth(1), href = await t.getAttribute('href')
+    await t.click({ timeout: 6000 }); await p.waitForTimeout(4500)
+    const n = await seen(p, `[data-pressable-container] a[href="${href}"]`); if (!n) bad++
+    console.log('     a stranger’s reply is visible:', n > 0, '| related hidden:', await p.locator('[data-bd-related]').count(), '| related visible:', await seen(p, '[data-bd-related]'))
+  }),
   check('threads menu', 'https://www.threads.com/@threads', '[role="navigation"] a[href="/search"]', false, async (p) => console.log('     menu still shows:', (await p.evaluate(() => [...new Set([...document.querySelectorAll('nav svg, [role="navigation"] svg')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('title') || e.getAttribute('aria-label')))])).join(', '))),
   check('threads someone else', 'https://www.threads.com/@nba', P, false),
   check('threads own post', 'https://www.threads.com/@threads/post/DhlB-5cpRjx', P, true, async (p) => {

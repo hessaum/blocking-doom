@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Blocking Doom",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Hides feeds, reels, stories and other people's posts. Your posts, messages and notifications stay.",
   "minimum_chrome_version": "120",
   "permissions": ["storage"],

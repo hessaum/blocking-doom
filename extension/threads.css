@@ -1,9 +1,9 @@
 /* Until page.js has judged the address, data-bd is missing and the page counts as blocked. */
-html:not([data-bd]) :is([role="region"], [data-pressable-container]):not(:has(input[type="password"])),
-html[data-bd="block"] :is([role="region"], [data-pressable-container]):not(:has(input[type="password"])),
+html:not([data-bd]) :is([role="region"], [data-pressable-container]):not(:has(input[type="password"]), [role="dialog"] *),
+html[data-bd="block"] :is([role="region"], [data-pressable-container]):not(:has(input[type="password"]), [role="dialog"] *),
 
 /* A profile, yours too (it can hold reposts): only posts page.js has marked as yours. */
-html[data-bd="filter"] [data-pressable-container]:not([data-bd-mine], [data-bd-mine] *),
+html[data-bd="filter"] [data-pressable-container]:not([data-bd-mine], [data-bd-mine] *, [role="dialog"] *),
 
 /* One post: not the "related" posts under the replies. */
 html[data-bd="single"] [data-bd-related],

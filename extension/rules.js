@@ -22,6 +22,7 @@ globalThis.BlockingDoom = (() => {
   function threads([a, b, c]) {
     if (!a) return { type: 'feed', what: 'feed' }
     if (a[0] === '@') return b === 'post' && c ? post(c, a.slice(1)) : { type: 'profile', owner: a.slice(1), tab: b || '' }
+    if (a === 't' && b) return post(b)
     if (TH_APP.has(a)) return { type: 'app' }
     return { type: 'feed', what: { search: 'search', saved: 'saved', liked: 'liked' }[a] || 'feed' }
   }

@@ -18,7 +18,7 @@ function view() {
     if (!p.length || p[0] === 'search') return wrap(post('a', 'A1') + post('b', 'B1'))
     if (p[0] === 'activity') return wrap('<div data-pressable-container="true" class="note"><a href="/@fan/post/R1">fan replied</a></div>')
     if (p[0] === 'messages') return wrap('<div class="msg">hi <a class="shared" href="/@b/post/B7">a post</a></div>')
-    if (p[1] === 'post') return wrap('<div>' + post(p[0].slice(1), p[2]) + '<div>' + post('fan', 'R1') + post('fan2', 'R2') + '</div></div><div class="rel"><span>Related threads</span>' + post('z', 'Z1') + '</div>')
+    if (p[1] === 'post') return wrap('<div class="bar">Back</div><div>' + post(p[0].slice(1), p[2]) + '<div><span>Top, View activity</span>' + post('fan', 'R1') + post('fan2', 'R2') + '</div></div><div class="rel"><span>Related threads</span>' + post('z', 'Z1') + '</div>')
     return wrap('<header>' + p[0] + '</header>' + post(p[0].slice(1), 'M1') + post('b', 'B9', '<a href="/' + p[0] + '">' + p[0] + '</a> reposted '))
   }
   if (!p.length) return '<main role="main"><div class="tray"><a href="/stories/a/1/">story</a></div>' + post('a', 'A1') + post('b', 'B1') + '</main>'
@@ -35,9 +35,14 @@ const menu = T
       '<a class="find" href="#" role="link"><svg aria-label="SEARCHWORD"></svg></a>', '<a href="/explore/"><svg aria-label="Explore"></svg></a>', '<a class="bell" href="#" role="link"><svg aria-label="Notifications"></svg></a>',
       '<a href="/accounts/insights/"><svg aria-label="Dashboard"></svg></a>', '<a href="/me.myself/"><img width=20 height=20 alt="">Profile</a>', '<a class="make" href="#" role="link"><svg aria-label="New post"></svg></a>',
     ].map((a) => '<div class="item" style="height:40px"><span>' + a + '</span></div>').join('') + '</div></div><div class="drawer"></div>'
-document.querySelector('#root').innerHTML = menu + '<div id="page"></div>'
+document.querySelector('#root').innerHTML = menu + '<div id="old" style="display:none"></div><div id="page"></div>'
 const film = async () => { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); setInterval(() => x.fillRect(Math.random() * 40, 0, 5, 40), 50); const s = c.captureStream(20); for (const v of document.querySelectorAll('video')) { v.srcObject = s; v.play().catch(() => {}) } }
-const draw = () => { document.querySelector('#page').innerHTML = view(); film() }
+// Threads keeps the page you came from, out of sight, in front of the new one.
+const draw = () => {
+  const page = document.querySelector('#page')
+  if (T && page.firstChild) { document.querySelector('#old').replaceChildren(...page.childNodes) }
+  page.innerHTML = view(); film()
+}
 // Like the real thing: the address first, the page a moment later.
 const go = (u) => { history.pushState({}, '', u); setTimeout(() => { draw(); if (u === '/reels/') setTimeout(() => { history.replaceState({}, '', '/reels/AUTO/'); draw() }, 30) }, 150) }
 addEventListener('popstate', draw)
@@ -115,15 +120,19 @@ test('Threads: feed and search are gone, own posts show without reposts', async 
   await count(p, '.post', 0); await count(p, 'nav a', 4); await count(p, '.home, nav a[href="/search"]', 0); await count(p, '.logo', 1); assert.match(await panel(p), /Feed hidden/)
   await p.evaluate(() => go('/search')); await p.waitForTimeout(450); await count(p, '.post', 0)
   await tap(p, 'a[href="/@me.myself"]'); await count(p, '.mine', 1); await count(p, '.other', 0, 'repost')
-  await tap(p, '.mine time'); await count(p, '.mine', 1); await count(p, '.other', 2, 'replies only, not the related one')
-  await tap(p, '.other time'); await count(p, '.post', 3, 'a reply, opened')
+  await tap(p, '#page .mine time'); await count(p, '.mine', 1); await count(p, '.other', 2, 'replies only, not the related one')
+  await tap(p, '#page .other time'); await count(p, '.post', 3, 'a reply, opened')
   await p.goto(`https://www.${TH}/@b`); await p.waitForTimeout(250); await count(p, 'header', 1); await count(p, '.post', 0)
   await p.close()
 })
 test('Threads: activity and messages work', async () => {
-  const p = await visit(`${TH}/activity`)
-  await count(p, '.note', 1); await tap(p, '.note a'); await count(p, '.post', 3)
-  await tap(p, 'a[href="/messages"]'); await count(p, '.msg', 1); await tap(p, '.shared'); await count(p, '.post', 3)
+  const p = await visit(`${TH}/`)
+  await tap(p, 'a[href="/activity"]'); await count(p, '.note', 1)
+  await tap(p, '#page .note a'); await count(p, '#page a[href="/@fan/post/R1"]', 2, 'the reply itself'); await count(p, '.post', 3)
+  await tap(p, 'a[href="/messages"]'); await count(p, '.msg', 1); await tap(p, '#page .shared'); await count(p, '.post', 3)
+  await tap(p, 'a[href="/@me.myself"]')
+  await p.evaluate(() => { const d = document.createElement('div'); d.setAttribute('role', 'dialog'); d.innerHTML = post('fan', 'R1') + '<textarea></textarea>'; document.body.append(d) })
+  await count(p, '[role=dialog] .post', 1, 'the post you are replying to')
   await p.goto(`https://www.${TH}/@b/post/B8`); await p.waitForTimeout(250); await count(p, '.post', 0, 'typed in by hand')
   await p.close()
 })

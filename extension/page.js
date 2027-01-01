@@ -41,36 +41,37 @@
   function moved(type) {
     const to = route(site, location.pathname)
     if (type !== 'traverse' && grants(here, now.mode, to, click)) grant(to.key)
-    if (type === 'push') click = null
+    if (type === 'push' && site === 'instagram') click = null // its viewers move on by themselves
     // The address changes before the page does: what is still there from a blocked page stays hidden.
     const same = path === location.pathname || (to.key && to.key === here.key)
     path = location.pathname
-    if (now.mode === 'block' && !same) for (const el of document.querySelectorAll(POSTS)) el.setAttribute('data-bd-stale', '')
+    if (now.mode === 'block' && !same) for (const el of document.querySelectorAll(POSTS)) if (!el.closest('[role="dialog"]')) el.setAttribute('data-bd-stale', '')
     here = to
     judge()
   }
 
   // ---- sorting the posts on a Threads page
 
+  const POST = '[data-pressable-container]'
+  const by = (p) => route(site, p.querySelector('a[href*="/post/"]')?.getAttribute('href') || '')
+
   function sort() {
-    if (site !== 'threads' || !['filter', 'single'].includes(now.mode)) return
-    const posts = [...document.querySelectorAll('[data-pressable-container]')].filter((p) => !p.parentElement.closest('[data-pressable-container]'))
-    for (const p of posts) {
-      if (now.mode === 'filter') {
-        // The link to the post itself, not the first name: a repost starts with "you reposted".
-        const by = route(site, p.querySelector('a[href*="/post/"]')?.getAttribute('href') || '').owner
-        p.toggleAttribute('data-bd-mine', !!by && me.has(by))
-      } else p.toggleAttribute('data-bd-related', p !== posts[0] && related(posts[0], p))
-    }
+    if (site !== 'threads') return
+    // The link to the post itself, not the first name: a repost starts with "you reposted".
+    if (now.mode === 'filter') for (const p of document.querySelectorAll(POST)) if (!p.parentElement.closest(POST)) p.toggleAttribute('data-bd-mine', me.has(by(p).owner))
+    if (now.mode === 'single') related()
   }
 
-  // Replies follow the post directly; a section of other posts opens with a heading of its own.
-  function related(first, p) {
-    let branch = p
-    while (branch.parentElement && !branch.parentElement.contains(first)) branch = branch.parentElement
-    const words = document.createTreeWalker(branch, NodeFilter.SHOW_TEXT, (n) => n.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
-    const text = words.nextNode()
-    return !!text && !text.parentElement.closest('[data-pressable-container]')
+  // A post opens with everything under it. Only the section named "Related threads" goes, and never
+  // one that holds the post itself: Threads keeps the page you came from, so position tells nothing.
+  function related() {
+    for (const el of document.querySelectorAll('[role="region"] :is(span, h1, h2, h3)')) {
+      if (el.childElementCount || !/^related threads$/i.test(el.textContent.trim()) || el.closest(POST)) continue
+      let box = el
+      while (box && !box.querySelector(POST)) box = box.parentElement
+      const posts = box ? [...box.querySelectorAll(POST)] : []
+      if (!posts.some((p) => by(p).key === here.key)) for (const p of posts) p.setAttribute('data-bd-related', '')
+    }
   }
 
   // ---- the site's menu, without the ways into a feed
